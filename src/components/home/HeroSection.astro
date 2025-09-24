@@ -33,9 +33,9 @@ const showSingleSlide = slidesWithContent.length === 1;
   <section class={`${fullWidthBanner? 'w-full': shopStyleConfig?.pageInterface?.pageLayoutSettings?.fullWidthGrid ? 'w-full' : 'max-w-screen-xl mx-auto'} relative overflow-hidden`}>
     
     {showSingleSlide ? (
-      <!-- Single Slide (không có slider) -->
+      <!-- Single Slide -->
       <div class="relative h-[60vh] md:h-[70vh] w-full" style={`background-color: ${slidesWithContent[0].backgroundColor || '#ffffff'}`}>
-        <!-- Background Image (nếu có) -->
+        <!-- Background Image -->
         {slidesWithContent[0].backgroundImage && (
           <div class="absolute inset-0">
             <img 
@@ -43,7 +43,7 @@ const showSingleSlide = slidesWithContent.length === 1;
               alt="Banner background" 
               class="w-full h-full object-cover object-center"
             />
-            <!-- Overlay để text dễ đọc -->
+            <!-- Overlay for text readability -->
             <div class="absolute inset-0 bg-black/20"></div>
           </div>
         )}
@@ -68,7 +68,7 @@ const showSingleSlide = slidesWithContent.length === 1;
         </div>
       </div>
     ) : (
-      <!-- Multiple Slides (có slider) -->
+      <!-- Multiple Slides -->
       <div class="relative">
         <!-- Banner Container -->
         <div class="relative h-[60vh] md:h-[70vh] w-full">
@@ -78,7 +78,7 @@ const showSingleSlide = slidesWithContent.length === 1;
               data-slide={index}
               style={`background-color: ${slide.backgroundColor || '#ffffff'}`}
             >
-              <!-- Background Image (nếu có) -->
+              <!-- Background Image -->
               {slide.backgroundImage && (
                 <div class="absolute inset-0">
                   <img 
@@ -86,7 +86,7 @@ const showSingleSlide = slidesWithContent.length === 1;
                     alt="Banner background" 
                     class="w-full h-full object-cover object-center"
                   />
-                  <!-- Overlay để text dễ đọc -->
+                  <!-- Overlay for text readability -->
                   <div class="absolute inset-0 bg-black/20"></div>
                 </div>
               )}
@@ -147,7 +147,7 @@ const showSingleSlide = slidesWithContent.length === 1;
 )}
 
 <script>
-  // Welcome Banner Slider Script (chỉ chạy khi có nhiều slides)
+  // Welcome Banner Slider Script
   const slides = document.querySelectorAll('[data-slide]');
   const dots = document.querySelectorAll('[data-slide-dot]');
   const totalSlides = slides.length;
