@@ -1,0 +1,79 @@
+{
+  "id": "default",
+  "name": "Default Theme",
+  "description": "Template mặc định với thiết kế hiện đại và màu sắc tươi sáng",
+  "version": "1.0.0",
+  "author": "BigS Team",
+  "license": "MIT",
+  "repository": "https://github.com/bigs-themes/default.git",
+  "category": "Modern",
+  "isPopular": true,
+  "preview": "/templates/default/assets/preview.jpg",
+  "colors": ["#3b82f6", "#6b7280", "#9ca3af", "#f59e0b", "#f3f4f6"],
+  "colorScheme": {
+    "menu": {
+      "bg": "#ffffff",
+      "linkColor": "accent",
+      "linkHoverActive": "accent"
+    },
+    "box": {
+      "bg": "transparent",
+      "border": "accent",
+      "shadow": "transparent"
+    },
+    "footer": {
+      "bg": "neutralDark",
+      "linkColor": "neutralLight",
+      "linkHoverActive": "accent"
+    },
+    "other": {
+      "primaryHeadingColor": "primary",
+      "secondaryHeadingColor": "secondary",
+      "linkColor": "accent"
+    }
+  },
+  "bodySetting": {
+    "backgroundColor": "#ffffff",
+    "backgroundImage": ""
+  },
+  "fonts": {
+    "heading": "Inter",
+    "body": "Inter"
+  },
+  "buttonAndForm": {
+    "id": "default"
+  },
+  "cardStyles": {
+    "id": "default"
+  },
+  "layouts": {
+    "homepage": ["homepage-1", "homepage-2"],
+    "product": ["product-1", "product-2"]
+  },
+  "features": [
+    "Responsive design",
+    "Modern typography",
+    "Clean layout",
+    "Blue color palette"
+  ],
+  "dependencies": {
+    "astro": "^4.0.0",
+    "@astrojs/tailwind": "^5.0.0",
+    "tailwindcss": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "compatibility": {
+    "node": ">=18.0.0",
+    "astro": ">=4.0.0"
+  },
+  "screenshots": [
+    "/templates/default/assets/screenshot-1.jpg",
+    "/templates/default/assets/screenshot-2.jpg",
+    "/templates/default/assets/screenshot-3.jpg"
+  ],
+  "tags": ["modern", "blue", "clean", "responsive", "ecommerce"],
+  "lastUpdated": "2024-01-15",
+  "downloads": 1250,
+  "rating": 4.8,
+  "reviews": 156
+}

@@ -1,0 +1,119 @@
+---
+export interface Props {
+  shopStyleConfig?: any;
+}
+
+const { shopStyleConfig } = Astro.props;
+
+// Lấy hot promotions config từ shopStyleConfig
+const hotPromotionsConfig = shopStyleConfig?.pageInterface?.hotPromotionsConfig;
+
+// Kiểm tra xem module có visible không
+const isVisible = hotPromotionsConfig?.visible;
+const cards = hotPromotionsConfig?.cards || [];
+
+// Lọc cards có nội dung và link
+const cardsWithContent = cards.filter((card: any) => 
+  card.visible 
+  && card.content && 
+  card.content.trim() !== '' 
+  // && card.ctaText && 
+  // card.ctaText.trim() !== '' && 
+  // card.ctaLink && 
+  // card.ctaLink.trim() !== ''
+);
+
+// Kiểm tra điều kiện hiển thị
+const shouldShowModule = isVisible && cardsWithContent.length > 0;
+
+// Kiểm tra fullWidthGrid setting
+const fullWidthGrid = shopStyleConfig?.pageInterface?.pageLayoutSettings?.fullWidthGrid;
+---
+
+<!-- Hot Promotions Module -->
+{shouldShowModule && (
+  <section class="py-16">
+    <div class={`mx-auto ${fullWidthGrid ? 'w-full' : 'max-w-7xl'} px-4 sm:px-6 lg:px-8`}>
+    <div class="space-y-8">
+      <!-- Module Header -->
+      <div class="text-center">
+        <h2 class="text-3xl md:text-4xl font-bold main-title-custom mb-4">
+          {hotPromotionsConfig?.title || ''}
+        </h2>
+        <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+          {hotPromotionsConfig?.teaserText || ''}
+        </p>
+      </div>
+
+      <!-- Promotions Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {cardsWithContent.map((card: any, index: number) => (
+          <div 
+            class="group bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+          >
+            <!-- Card Image -->
+            <div class="relative h-48 overflow-hidden">
+              {card.image ? (
+                <img
+                  src={card.image}
+                  alt="Promotion"
+                  class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                />
+              ) : (
+                <div class="w-full h-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
+                  <div class="text-white text-center">
+                    <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clip-rule="evenodd"></path>
+                    </svg>
+                    <p class="text-sm opacity-75">Khuyến mãi</p>
+                  </div>
+                </div>
+              )}
+              
+              <!-- Overlay gradient -->
+              <div class="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
+              
+              <!-- Badge -->
+              <div class="absolute top-4 left-4">
+                <span class="bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full">
+                  HOT
+                </span>
+              </div>
+            </div>
+
+            <!-- Card Content -->
+            <div class="p-6">
+              <div 
+                class="prose prose-sm max-w-none mb-4"
+                set:html={card.content}
+              ></div>
+              
+              <!-- CTA Button -->
+              {card.ctaText && card.ctaLink && (
+              <button
+                class="w-full btn btn-solid-primary font-semibold py-3 px-6 rounded-lg transition-all duration-200 transform hover:scale-105"
+                onclick={`window.location.href='${card.ctaLink}'`}
+              >
+                {card.ctaText}
+              </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- View All Promotions Button (if more than 3 cards) -->
+      {/* {cardsWithContent.length > 3 && (
+        <div class="text-center pt-8">
+          <button
+            class="bg-white hover:bg-gray-50 text-primary border-2 border-primary hover:border-primary/80 font-semibold px-8 py-3 rounded-lg transition-all duration-200"
+            onclick="window.location.href='/khuyen-mai'"
+          >
+            Xem tất cả khuyến mãi
+          </button>
+        </div>
+      )} */}
+    </div>
+  </div>
+</section>
+)} 

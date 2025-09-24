@@ -1,0 +1,101 @@
+---
+import ProductCard from '../product/ProductCard.astro';
+
+interface Props {
+  config: {
+    visible: boolean;
+    position: number;
+    productsCount: number;
+    title: string;
+    teaseText: string;
+    linkText: string;
+  };
+  products: any[];
+  formatPrice: (price: number) => string;
+  shopStyleConfig?: any;
+}
+
+const { config, products, formatPrice, shopStyleConfig } = Astro.props;
+
+// Get grid settings from pageLayoutSettings
+const productsPerRow = shopStyleConfig?.pageInterface?.pageLayoutSettings?.productsPerRow || 4;
+const productsPerRowMobile = shopStyleConfig?.pageInterface?.pageLayoutSettings?.productsPerRowMobile || 2;
+---
+
+{config.visible && products && products.length > 0 && (
+  <section class="latest-products-section py-12">
+    <div class="px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold main-title-custom mb-4">{config.title || 'Sản phẩm mới nhất'}</h2>
+        <p class="text-gray-600">{config.teaseText || 'Khám phá những sản phẩm mới nhất của chúng tôi'}</p>
+      </div>
+
+      <div 
+        class="grid gap-6 mb-8"
+        style={`
+          grid-template-columns: repeat(${productsPerRowMobile}, 1fr);
+          --products-per-row: ${productsPerRow};
+          --products-per-row-mobile: ${productsPerRowMobile};
+        `}
+      >
+        {products.slice(0, config.productsCount).map((product) => (
+          <ProductCard
+            product={{
+              id: product.id?.toString() || '0',
+              title: product.name || product.title || `Product ${product.id}`,
+              price: product.price || 0,
+              // Sale info đã được tính sẵn từ ProductService
+              originalPrice: product.originalPrice,
+              discountedPrice: product.discountedPrice,
+              discountPercent: product.discountPercent,
+              discountAmount: product.discountAmount,
+              discountType: product.discountType,
+              hasFreeShipping: product.hasFreeShipping,
+              freeShippingTag: product.freeShippingTag,
+              rating: product.rating || 4.5,
+              reviewCount: product.reviewCount || 0
+            }}
+            formatPrice={formatPrice}
+            productUrl={`${product.url || product.id}`}
+            productImage={product.image || product.mainImage || '/placeholder-product.jpg'}
+            shopStyleConfig={shopStyleConfig}
+            showRating={true}
+            showDiscount={true}
+          />
+        ))}
+      </div>
+
+      {/* {products.length > config.productsCount && ( */}
+        <div class="text-center">
+          <a 
+            href="/san-pham" 
+            class="btn btn-solid-primary inline-flex items-center"
+          >
+            {config.linkText}
+            <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+      {/* )} */}
+    </div>
+  </section>
+)}
+
+<style>
+  .latest-products-section .grid {
+    grid-template-columns: repeat(var(--products-per-row-mobile, 2), 1fr);
+  }
+  
+  @media (min-width: 640px) {
+    .latest-products-section .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+  
+  @media (min-width: 768px) {
+    .latest-products-section .grid {
+      grid-template-columns: repeat(var(--products-per-row, 4), 1fr) !important;
+    }
+  }
+</style> 

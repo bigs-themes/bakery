@@ -1,0 +1,69 @@
+---
+export interface Props {
+  shopStyleConfig?: any;
+  currentPage?: string;
+}
+
+const { 
+  shopStyleConfig,
+  currentPage = 'home'
+} = Astro.props;
+
+// Extract announcement bar settings from shopStyleConfig
+const announcementSettings = shopStyleConfig?.pageInterface?.announcementBarSettings;
+const visible = announcementSettings?.visible ?? false;
+const content = announcementSettings?.content ?? '';
+const textColor = announcementSettings?.textColor ?? '#ffffff';
+const backgroundColor = announcementSettings?.backgroundColor ?? '#000000';
+const showOnHomepageOnly = announcementSettings?.showOnHomepageOnly ?? false;
+
+// Kiểm tra xem có hiển thị không
+const shouldShow = visible && (!showOnHomepageOnly || currentPage === 'home');
+---
+
+{shouldShow && (
+  <div id="announcement-bar" class="announcement-bar" style={`background-color: ${backgroundColor}; color: ${textColor};`}>
+    <div class="max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between items-center py-2">
+        <div class="flex items-center">
+          <marquee id="announcement-content" scrollamount="3" class="text-sm font-medium">
+            {content}
+          </marquee>
+        </div>
+        
+        <button 
+          id="close-announcement" 
+          class="close-btn text-lg font-bold hover:opacity-70 transition-opacity cursor-pointer"
+          style={`color: ${textColor};`}
+          aria-label="Close announcement"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
+<style>
+  .announcement-bar {
+    transition: all 0.3s ease;
+  }
+  
+  .close-btn {
+    font-size: 1.5rem;
+    line-height: 1;
+    padding: 0;
+    background: none;
+    border: none;
+    outline: none;
+    min-width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .close-btn:hover {
+    opacity: 0.7;
+  }
+</style> 

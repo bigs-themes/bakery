@@ -1,0 +1,211 @@
+---
+export interface Props {
+  product: {
+    id: string | number;
+    title: string;
+    price: number;
+    // Sale info properties
+    originalPrice?: number;
+    discountedPrice?: number;
+    discountPercent?: number;
+    discountAmount?: number;
+              discountType?: 'percentage' | 'free_shipping' | null;
+    hasFreeShipping?: boolean;
+    freeShippingTag?: string;
+    // Legacy support
+    calculatedDiscount?: number;
+    rating?: number;
+    reviewCount?: number;
+  };
+  formatPrice: (price: number) => string;
+  productUrl: string;
+  productImage: string;
+  shopStyleConfig?: any;
+  showRating?: boolean;
+  showDiscount?: boolean;
+}
+
+const { 
+  product, 
+  formatPrice, 
+  productUrl, 
+  productImage, 
+  shopStyleConfig,
+  showRating = true,
+  showDiscount = true
+} = Astro.props;
+
+// Extract product data with fallbacks
+const {
+  id = '',
+  title = 'Sản phẩm',
+  price = 0,
+  originalPrice,
+  discountedPrice,
+  discountPercent,
+  discountAmount,
+  discountType,
+  hasFreeShipping = false,
+  freeShippingTag,
+  calculatedDiscount = 0,
+  rating = 0,
+  reviewCount = 0
+} = product || {};
+
+// Safe config boxProductSettings
+const safeConfig_boxProductSettings = {
+  visible: true,
+  content: "Thêm vào giỏ",
+  action: 'to-cart',
+};
+
+// Tính toán giá hiển thị dựa trên sale info
+const hasDiscount = discountPercent && discountPercent > 0;
+const displayPrice = hasDiscount ? discountedPrice || price : price;
+const displayOriginalPrice = hasDiscount ? originalPrice || price : null;
+const displayDiscountPercent = hasDiscount ? discountPercent : null;
+
+// Extract button styles from config
+const buttonStyles = shopStyleConfig?.settings?.styles?.button?.config?.primary;
+const boxProductSettings = shopStyleConfig?.pageInterface?.boxProductSettings??safeConfig_boxProductSettings;
+
+---
+
+<div class="product-card-default box-product group bg-white rounded-lg shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden border border-neutral/10">
+  <!-- Product Image -->
+  <a href={`/san-pham/${productUrl}`} class="block relative product-link" data-product-id={id}>
+    <div class="relative h-48 sm:h-56 overflow-hidden bg-gray-50">
+      <img
+        src={productImage || 'https://via.placeholder.com/300x300/CCCCCC/666666?text=Product'}
+        alt={title}
+        class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+        loading="lazy"
+      />
+      
+      <!-- Discount Badge -->
+      {showDiscount && displayDiscountPercent && displayDiscountPercent > 0 && (
+        <div class="absolute top-2 left-2">
+          <span class="bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded-full">
+            -{displayDiscountPercent}%
+          </span>
+        </div>
+      )}
+      
+      <!-- Free Shipping Tag -->
+      {hasFreeShipping && (
+        <div class="absolute top-2 right-2">
+          <span class="bg-green-500 text-white text-xs font-semibold px-2 py-1 rounded-full">
+            {freeShippingTag || 'Free Ship'}
+          </span>
+        </div>
+      )}
+    </div>
+  </a>
+  
+  <!-- Product Info -->
+  <div class="p-4">
+    <a href={`/san-pham/${productUrl}`} class="block product-link" data-product-id={id}>
+      <h3 class="text-gray-800 font-medium text-sm sm:text-base line-clamp-2 mb-2 min-h-[2.5rem] group-hover:text-primary transition-colors">
+        {title}
+      </h3>
+      
+      <!-- Price -->
+      <div class="flex flex-wrap items-center mb-2 space-x-2">
+        <span class="text-gray-900 font-semibold text-lg">
+          {formatPrice(displayPrice)}
+        </span>
+        {showDiscount && hasDiscount && displayOriginalPrice && (
+          <span class="text-gray-500 line-through text-sm">
+            {formatPrice(displayOriginalPrice)}
+          </span>
+        )}
+      </div>
+      
+      <!-- Rating -->
+      <!-- {showRating && (
+        <div class="flex items-center text-yellow-500 text-sm">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+            <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd"></path>
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+            <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd"></path>
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+            <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd"></path>
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4">
+            <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd"></path>
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4 text-gray-300">
+            <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd"></path>
+          </svg>
+          <span class="text-gray-500 ml-1">(45)</span>
+        </div>
+      )} -->
+    </a>
+    
+    <!-- Add to Cart Button -->
+     {boxProductSettings.visible && (
+      boxProductSettings?.action === 'to-product-detail' ? (
+      <a
+        href={`/san-pham/${productUrl}`} 
+        data-product-id={id}
+        class="product-link w-full btn py-2 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center space-x-2 btn-solid color-primary"
+        style={`
+          // background-color: ${buttonStyles?.bg || 'var(--button-primary-bg, #3B82F6)'};
+          // color: ${buttonStyles?.text || 'var(--button-primary-text, #ffffff)'};
+          border: 2px solid ${buttonStyles?.border || 'var(--button-primary-border, #3B82F6)'};
+          border-radius: ${buttonStyles?.radius || 'var(--button-primary-radius, 8px)'};
+          padding: ${buttonStyles?.padding || 'var(--button-primary-padding, 12px 24px)'};
+          font-size: ${buttonStyles?.fontSize || 'var(--button-primary-font-size, 16px)'};
+        `}
+      >
+       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12s3.75-6.75 9.75-6.75S21.75 12 21.75 12s-3.75 6.75-9.75 6.75S2.25 12 2.25 12z" />
+        <circle cx="12" cy="12" r="3" />
+      </svg>
+
+        <span>{boxProductSettings.content}</span>
+      </a>
+    ) :(
+      <div class="flex items-center justify-between mt-2">
+        <button 
+          class="add-to-variant w-full btn py-2 px-4 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center space-x-2 btn-solid color-primary" 
+          style={`
+            // background-color: ${buttonStyles?.bg || 'var(--button-primary-bg, #3B82F6)'};
+            // color: ${buttonStyles?.text || 'var(--button-primary-text, #ffffff)'};
+            border: 2px solid ${buttonStyles?.border || 'var(--button-primary-border, #3B82F6)'};
+            border-radius: ${buttonStyles?.radius || 'var(--button-primary-radius, 8px)'};
+            padding: ${buttonStyles?.padding || 'var(--button-primary-padding, 12px 24px)'};
+            font-size: ${buttonStyles?.fontSize || 'var(--button-primary-font-size, 16px)'};
+          `}
+          data-product-id={id} 
+          data-product-name={title} 
+          data-product-image={productImage} 
+          data-product-slug={productUrl} 
+          data-product-price={displayPrice}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+          </svg>
+          <span>{boxProductSettings?.content}</span>
+        </button>
+      </div>
+    ))}
+    
+  </div>
+</div>
+
+<style>
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  
+  .btn-primary:hover {
+    background-color: var(--button-primary-hover-bg, #2563EB) !important;
+    border-color: var(--button-primary-hover-bg, #2563EB) !important;
+  }
+</style>

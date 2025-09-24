@@ -1,0 +1,544 @@
+---
+interface MenuUrlItem {
+  label: string;
+  url: string;
+  isActive: boolean;
+}
+
+interface ProductUrls {
+  allProductUrl?: MenuUrlItem;
+  categoriesUrl: MenuUrlItem[];
+  collectionCategoriesUrl?: MenuUrlItem;
+}
+
+interface MenuItem {
+  key: string;
+  label: string;
+  url?: string;           
+  productUrls?: ProductUrls;     // chỉ dành cho products
+  customUrls?: MenuUrlItem[]; 
+  isActive: boolean;
+}
+export interface Props {
+  shopStyleConfig?: any;
+  currentPage?: string;
+  menuNavigation?: {
+    items: MenuItem[];
+  }
+}
+
+const { 
+  shopStyleConfig,
+  currentPage = 'home',
+  menuNavigation
+} = Astro.props;
+
+// Extract header settings from shopStyleConfig
+const menuSettings = shopStyleConfig?.pageInterface?.menuSettings;
+const showSearch = menuSettings?.showSearch ?? true;
+
+// Extract logo from shopStyleConfig
+const logos = shopStyleConfig?.settings?.logos;
+const primaryLogo = logos?.primaryLogo?.preview || '';
+const secondaryLogo = logos?.secondaryLogo?.preview || '';
+const logoUrl = primaryLogo || secondaryLogo || '';
+
+const mobileMenuLayout = shopStyleConfig?.pageInterface?.mobileMenuLayout;
+const showSearchMobile = mobileMenuLayout?.zone3?.searchBox ?? true;
+const showCartIconMobile = mobileMenuLayout?.zone3?.cartIcon ?? true;
+const showMenuIconMobile = mobileMenuLayout?.zone3?.menuIcon ?? true;
+
+const mobileZone1 = mobileMenuLayout?.zone1 || 'shop-logo';
+const mobileZone2 = mobileMenuLayout?.zone2 || 'search-box';
+const mobileZone4 = mobileMenuLayout?.zone4 || 'empty';
+
+---
+
+<header id="header-transparent" class={`header sticky top-0 z-20  shadow-sm nav-bg-custom-header`} >
+  <div class={`${shopStyleConfig?.pageInterface?.pageLayoutSettings?.fullWidthGrid ? 'w-full' : 'max-w-screen-xl mx-auto'} px-4 sm:px-6 lg:px-8`}>
+    <div class="lg:flex justify-between items-center py-4">
+      
+      <!-- Desktop Layout-->
+      <div class="hidden lg:flex justify-between items-center w-full">
+        <!-- Logo -->
+        <div class="flex-shrink-0">
+          <a href="/" class="flex items-center">
+            {logoUrl ? (
+              <img src={logoUrl} alt="Logo" class="h-8 w-auto" />
+            ) : (
+              <div class="flex items-center space-x-2">
+                <span class="text-2xl">🧁</span>
+                <span class="text-xl font-bold text-primary font-heading">CakePop</span>
+              </div>
+            )}
+          </a>
+        </div>
+        
+        <!-- Navigation -->
+        <nav class="flex space-x-8">
+          {menuNavigation?.items && menuNavigation?.items.length > 0 ? (
+            menuNavigation.items.map((item) => {
+              if(item.key!=='products' && item.key!== 'custom_pages') return(
+                <a 
+                  href={item.url} 
+                  class={`nav-link nav-link-custom ${item.isActive ? 'active' : ''}`}
+                >
+                  {item.label}
+                </a>
+              );
+              else if(item.key==='products')return(
+                <div class="relative group">
+                  {/* Nút chính */}
+                  <button
+                    type="button"
+                    class={`nav-link nav-link-custom ${item.isActive? "active" : ""}`}
+                    style="cursor: default;"
+                  >
+                    {item.label}
+                  </button>
+
+                  {/* Dropdown */}
+                  <div class="dropdown-transparent absolute left-0 top-full hidden group-hover:block shadow-lg rounded-md w-72 z-50">
+                    <ul class="flex flex-col p-4 gap-2">
+                      {item.productUrls?.allProductUrl &&(
+                        <li class="mb-2">
+                        <a href={item.productUrls?.allProductUrl.url}  class={`nav-link nav-link-custom  ${item.productUrls?.allProductUrl.isActive ? 'active' : ''}`}>
+                          {item.productUrls?.allProductUrl.label}
+                        </a>
+                      </li>
+                      )}
+                      <li>
+                        <div class="grid grid-cols-2 gap-2">
+                          {item.productUrls?.categoriesUrl.map((cat) => (
+                            <a
+                              href={cat.url}
+                              class={`nav-link nav-link-custom ${cat.isActive ? 'active' : ''}`}
+                            >
+                              {cat.label}
+                            </a>
+                          ))}
+                          
+                        </div>
+                      </li>
+                      {item.productUrls?.collectionCategoriesUrl && (
+                        <li class="mt-4">
+                          <a href={item.productUrls?.collectionCategoriesUrl.url}  class={`nav-link nav-link-custom ${item.productUrls?.collectionCategoriesUrl.isActive ? 'active' : ''}`}>
+                            {item.productUrls?.collectionCategoriesUrl.label}
+                          </a>
+                      </li>
+                      )}
+                      
+                    </ul>
+                  </div>
+                </div>
+              );
+              else return (
+                <div class="relative group">
+                {/* Nút chính */}
+                <button
+                  type="button"
+                  class={`nav-link nav-link-custom ${item.isActive? "active" : ""}`}
+                  style="cursor: default;"
+                >
+                  {item.label}
+                </button>
+
+                {/* Dropdown */}
+                <div class="dropdown-transparent absolute left-0 top-full hidden group-hover:block shadow-lg rounded-md w-64 z-50">
+                  <ul class="flex flex-col p-4 space-y-2">
+                    {item.customUrls?.map((page) =>(
+                      <li>
+                        <a href={page.url} class={`nav-link nav-link-custom ${page.isActive ? 'active' : ''}`}>
+                          {page.label}
+                        </a>
+                      </li>
+                    ))}
+                    
+                  </ul>
+                </div>
+              </div>
+              )
+          })
+            
+          ) : (
+            <>
+              <a href="/" class={`nav-link nav-link-custom ${currentPage === 'home' ? 'active' : ''}`}>
+                Home
+              </a>
+              <a href="/mothers-day" class={`nav-link nav-link-custom ${currentPage === 'mothers-day' ? 'active' : ''}`}>
+                Mother's Day
+              </a>
+              <a href="/birthday-gifts" class={`nav-link nav-link-custom ${currentPage === 'birthday-gifts' ? 'active' : ''}`}>
+                Birthday Gifts
+              </a>
+              <a href="/love-gifts" class={`nav-link nav-link-custom ${currentPage === 'love-gifts' ? 'active' : ''}`}>
+                Love Gifts
+              </a>
+              <a href="/congrats-gifts" class={`nav-link nav-link-custom ${currentPage === 'congrats-gifts' ? 'active' : ''}`}>
+                Congrats Gifts
+              </a>
+              <div class="relative group">
+                <button class="nav-link nav-link-custom flex items-center">
+                  More <span class="ml-1">▼</span>
+                </button>
+                <div class="absolute left-0 top-full hidden group-hover:block bg-white shadow-lg rounded-md w-48 z-50">
+                  <ul class="flex flex-col p-4 space-y-2">
+                    <li><a href="/wedding-cakes" class="nav-link nav-link-custom">Wedding Cakes</a></li>
+                    <li><a href="/custom-cakes" class="nav-link nav-link-custom">Custom Cakes</a></li>
+                    <li><a href="/cupcakes" class="nav-link nav-link-custom">Cupcakes</a></li>
+                    <li><a href="/cookies" class="nav-link nav-link-custom">Cookies</a></li>
+                  </ul>
+                </div>
+              </div>
+            </>
+          )}
+        </nav>
+        
+        <!-- Search Bar -->
+        {showSearch && (
+          <div class="flex flex-1 max-w-md mx-8">
+            <div class="relative w-full">
+              <input
+                id="header-search-input"
+                type="text" 
+                placeholder="Tìm kiếm sản phẩm..." 
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent pr-10"
+              />
+              <button 
+                type="button"
+                id="header-search-button"
+                class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-colors"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+              </button>
+              
+            </div>
+          </div>
+        )}
+        
+        <!-- User Actions -->
+        <div class="flex items-center space-x-4">
+          <a href="/gio-hang" class="cart-icon text-gray-700 cart-style-custom hover:text-primary-500 relative">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="h-6 w-6"
+            >
+              <circle cx="9" cy="21" r="1"></circle>
+              <circle cx="20" cy="21" r="1"></circle>
+              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <span class="cart-count absolute -top-2 -right-2 bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+          </a>
+          <a href="/login" class="bakery-button">Log In</a>
+        </div>
+      </div>
+      
+      <!-- Mobile Layout -->
+      <div class="lg:hidden w-full">
+        <!-- Top Row: Zone 1, 2, 3 -->
+        <div class="flex justify-between items-center mb-2">
+          <!-- Zone 1: Góc trái trên -->
+          <div class="flex-shrink-0">
+            {mobileZone1 === 'shop-logo' && (
+              <a href="/" class="flex items-center">
+                {logoUrl ? (
+                  <img src={logoUrl} alt="Logo" class="h-6 w-auto" />
+                ) : (
+                  <span class="text-lg font-bold text-primary">BigS</span>
+                )}
+              </a>
+            )}
+            
+            {mobileZone1 === 'hamburger-menu' && (
+              <button class="text-gray-600 hover:text-primary" id="mobile-menu-button">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+              </button>
+            )}
+          </div>
+          
+          <!-- Zone 2: Giữa trên -->
+          <div class="flex items-center flex-1 mx-2">
+            {mobileZone2 === 'logo' && (
+              <a href="/" class="flex items-center justify-center w-full">
+                {logoUrl ? (
+                  <img src={logoUrl} alt="Logo" class="h-6 w-auto" />
+                ) : (
+                  <span class="text-lg font-bold text-primary">BigS</span>
+                )}
+              </a>
+            )}
+            
+            {mobileZone2 === 'search-box' && (
+              <div class="w-full">
+                <div class="relative w-full">
+                  <input 
+                    type="text" 
+                    placeholder="Tìm kiếm..." 
+                    class="w-full px-2 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-primary focus:border-transparent"
+                  />
+                  <button class="absolute right-1 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+          
+          <!-- Zone 3: Góc phải trên -->
+          <div class="flex items-center space-x-2">
+            <!-- Search Icon -->
+            {showSearchMobile && mobileZone2 !== 'search-box' && (
+              <button class="text-gray-600 hover:text-primary">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+              </button>
+            )}
+            
+            <!-- Cart Icon -->
+            {showCartIconMobile && (
+              <a href="/gio-hang" class="cart-icon text-gray-700 cart-style-custom hover:text-primary-500 relative cart-style-custom">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="h-5 w-5"
+                >
+                  <circle cx="9" cy="21" r="1"></circle>
+                  <circle cx="20" cy="21" r="1"></circle>
+                  <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                </svg>
+                <span class="cart-count absolute -top-1 -right-1 bg-primary text-white text-xs font-bold rounded-full h-4 w-4 flex items-center justify-center">0</span>
+              </a>
+            )}
+            
+            <!-- Menu Icon -->
+            {showMenuIconMobile && (
+              <button class="text-gray-600 cart-style-custom hover:text-primary" id="mobile-menu-button">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+              </button>
+            )}
+          </div>
+        </div>
+        
+        <!-- Bottom Row: Zone 4 (lớn) -->
+        {mobileZone4 === 'shop-logo' && (
+          <div class="flex justify-center items-center py-2">
+            <a href="/" class="flex items-center">
+              {logoUrl ? (
+                <img src={logoUrl} alt="Logo" class="h-8 w-auto" />
+              ) : (
+                <span class="text-xl font-bold text-primary">BigS</span>
+              )}
+            </a>
+          </div>
+        )}
+      </div>
+    
+    </div>
+  </div>
+  
+  <!-- Mobile Menu (luôn hiển thị) -->
+  <div class="lg:hidden hidden dropdown-transparent pb-4 px-4" id="mobile-menu">
+    
+
+    <!-- Mobile Search Box -->
+    {showSearchMobile && (
+      <div class="flex items-center mb-4 relative">
+        <input
+          type="text"
+          placeholder="Tìm kiếm sản phẩm..."
+          class="w-full py-2 pl-10 pr-4 text-sm text-gray-900 bg-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+        />
+        <svg
+          class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400"
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+    )}
+    
+    <!-- Mobile Navigation -->
+    <div class="flex flex-col space-y-3">
+      {menuNavigation?.items && menuNavigation.items.length > 0 ? (
+        menuNavigation.items.map((item) => {
+          if(item.key!=='products' && item.key!== 'custom_pages') return(
+            <a 
+              href={item.url} 
+              class="text-gray-700 nav-link-custom py-2 hover:text-primary-500 font-medium"
+            >
+              {item.label}
+            </a>
+          );
+          else if(item.key==='products')return(
+            <div class="relative group">
+              {/* Nút chính */}
+              <button
+                type="button"
+                class="text-gray-700 nav-link-custom py-2 hover:text-primary-500 font-medium"
+                style="cursor: default;"
+              >
+                {item.label}
+              </button>
+
+              {/* Dropdown */}
+              <div class="absolute left-0 top-full hidden group-hover:block bg-white shadow-lg rounded-md w-72 z-50">
+                <ul class="flex flex-col p-4">
+                  {item.productUrls?.allProductUrl &&(
+                    <li class="mb-2">
+                    <a href={item.productUrls?.allProductUrl.url}  class="text-gray-700 nav-link-custom py-2 hover:text-primary-500 font-medium">
+                      {item.productUrls?.allProductUrl.label}
+                    </a>
+                  </li>
+                  )}
+                  <li>
+                    <div class="grid grid-cols-2">
+                      {item.productUrls?.categoriesUrl.map((cat) => (
+                        <a
+                          href={cat.url}
+                          class="text-gray-700 nav-link-custom py-2 hover:text-primary-500 font-medium"
+                        >
+                          {cat.label}
+                        </a>
+                      ))}
+                      
+                    </div>
+                  </li>
+                  {item.productUrls?.collectionCategoriesUrl && (
+                    <li class="mt-3">
+                      <a href={item.productUrls?.collectionCategoriesUrl.url}  class="text-gray-700 nav-link-custom py-2 hover:text-primary-500 font-medium">
+                        {item.productUrls?.collectionCategoriesUrl.label}
+                      </a>
+                  </li>
+                  )}
+                  
+                </ul>
+              </div>
+            </div>
+          );
+          else return (
+            <div class="relative group">
+              {/* Nút chính */}
+              <button
+                type="button"
+                class="text-gray-700 nav-link-custom py-2 hover:text-primary-500 font-medium"
+                style="cursor: default;"
+              >
+                {item.label}
+              </button>
+
+              {/* Dropdown */}
+              <div class="absolute left-0 top-full hidden group-hover:block bg-white shadow-lg rounded-md w-64 z-50">
+                <ul class="flex flex-col p-4 space-y-2">
+                  {item.customUrls?.map((page) =>(
+                    <li>
+                      <a href={page.url}  class="text-gray-700 nav-link-custom py-2 hover:text-primary-500 font-medium">
+                        {page.label}
+                      </a>
+                    </li>
+                  ))}
+                  
+                </ul>
+              </div>
+            </div>
+          )
+          // <a 
+          //   href={item.url} 
+          //   class="text-gray-700 py-2 hover:text-primary-500 font-medium"
+          // >
+          //   {item.label}
+          // </a>
+        })
+      ) : (
+        <>
+          <a href="/" class="text-gray-700 py-2 hover:text-primary-500 font-medium">Trang chủ</a>
+          <a href="/san-pham" class="text-gray-700 py-2 hover:text-primary-500 font-medium">Sản phẩm</a>
+          <a href="/danh-muc" class="text-gray-700 py-2 hover:text-primary-500 font-medium">Danh mục</a>
+          <a href="/gio-hang" class="text-gray-700 py-2 hover:text-primary-500 font-medium">Giỏ hàng</a>
+          <a href="/lien-he" class="text-gray-700 py-2 hover:text-primary-500 font-medium">Liên hệ</a>
+        </>
+      )}
+    </div>
+  </div>
+</header>
+
+<script type="module" client:load>
+  (() => {
+    const header = document.getElementById('header-transparent');
+    if (!header) return;
+  
+    const dropdowns = document.querySelectorAll('.dropdown-transparent');
+    const onScroll = () => {
+      const scrolled = window.scrollY > 0;
+      header.classList.toggle('scrolled', scrolled);
+      dropdowns.forEach(el => el.classList.toggle('scrolled', scrolled));
+    };
+  
+    window.addEventListener('scroll', onScroll);
+    onScroll();
+  })();
+  </script>  
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    transition: all 0.3s ease;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  }
+  
+  .nav-link {
+    @apply text-gray-700 hover:text-primary font-medium transition-colors;
+  }
+  
+  .nav-link.active {
+    @apply text-primary;
+  }
+  
+  /* Mobile menu styles */
+  #mobile-menu {
+    position: relative;
+    z-index: 40;
+  }
+  
+  #mobile-menu:not(.hidden) {
+    display: block !important;
+  }
+  
+  #mobile-menu.hidden {
+    display: none !important;
+  }
+</style>

@@ -1,0 +1,55 @@
+{
+  "name": "bigs-default-template",
+  "version": "1.0.0",
+  "description": "Default theme template for BigS Shop Manager with modern design and blue color palette",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/tailwind": "^5.0.0",
+    "@astrojs/typescript": "^1.0.0",
+    "astro": "^4.0.0",
+    "tailwindcss": "^3.0.0",
+    "typescript": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0"
+  },
+  "keywords": [
+    "astro",
+    "template",
+    "ecommerce",
+    "shop",
+    "bigs",
+    "default",
+    "modern"
+  ],
+  "author": "BigS Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bigs-themes/default.git"
+  },
+  "template": {
+    "id": "default",
+    "name": "Default Theme",
+    "category": "Modern",
+    "isPopular": true,
+    "colors": ["#3b82f6", "#6b7280", "#9ca3af", "#f59e0b", "#f3f4f6"],
+    "fonts": {
+      "heading": "Inter",
+      "body": "Inter"
+    },
+    "features": [
+      "Responsive design",
+      "Modern typography", 
+      "Clean layout",
+      "Blue color palette"
+    ]
+  }
+}

@@ -1,0 +1,339 @@
+---
+import { getDiscountedPrice, formatPrice } from '@/utils/price';
+import ProductGallery from './ProductGallery.astro';
+
+export interface Props {
+  product: any;
+  shopStyleConfig?: any;
+  images?: string[];
+  upSalesInfo?: {
+    hasUpSales: boolean;
+    upSalesPrograms: Array<{
+      id: string;
+      programCode: string;
+      type: 'discount';
+      discountType: 'quantity' | 'order_value';
+      amount: number;
+      minOrderValue: number;
+      message: string;
+    }>;
+  };
+  layoutOptions?: {
+    swapColumns?: boolean;
+    showQuantityBox?: boolean;
+  };
+  comboSuggestions?: any[];
+}
+
+const { product, shopStyleConfig, images, upSalesInfo, layoutOptions, comboSuggestions } = Astro.props;
+
+// Prepare images array if not provided
+const productImages = images || (() => {
+  const additionalMediaArray: string[] = [];
+  if (product?.additionalMedia && typeof product.additionalMedia === 'string') {
+    try {
+      // Try JSON parse first
+      const parsed = JSON.parse(product.additionalMedia);
+      additionalMediaArray.push(...(Array.isArray(parsed) ? parsed : [product.additionalMedia]));
+    } catch {
+      // If not JSON, split by comma
+      additionalMediaArray.push(...product.additionalMedia.split(',').map((url: string) => url.trim()).filter((url: string) => url));
+    }
+  }
+  return [
+    ...(product?.mainImage ? [product.mainImage] : []),
+    ...additionalMediaArray
+  ];
+})();
+---
+
+{product ? (
+<div class="product-info">
+  <div class={`grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 ${layoutOptions?.swapColumns ? 'md:[&>*:nth-child(1)]:order-2 md:[&>*:nth-child(2)]:order-1' : ''}`}>
+    <!-- Product Gallery Column -->
+    <div>
+      <ProductGallery images={productImages} />
+    </div>
+    
+    <!-- Product Information Column -->
+    <div>
+      <h1 class="text-2xl md:text-3xl font-bold main-title-custom mb-2">
+        {product.title}
+      </h1>
+      
+      {/* <div class="flex items-center mb-4">
+        <div class="flex text-yellow-400">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <svg 
+              xmlns="http://www.w3.org/2000/svg" 
+              viewBox="0 0 24 24" 
+              fill="currentColor" 
+              class={`w-5 h-5 ${i < Math.floor(product.rating) ? 'text-yellow-400' : 'text-gray-300'}`}
+            >
+              <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" />
+            </svg>
+          ))}
+          <span class="ml-2 text-sm text-neutral">{product.rating}/5 ({product.reviewCount} đánh giá)</span>
+        </div>
+      </div> */}
+      
+      <div class="flex flex-wrap items-end mb-6">
+        <span class="text-3xl font-bold text-neutral" id="product-price">{formatPrice(product.discountedPrice || product.price)}</span>
+        <span class="original-price ml-3 text-lg text-neutral line-through" style={product.originalPrice && product.discountedPrice && product.discountedPrice < product.originalPrice ? 'display: inline;' : 'display: none;'}>
+          {formatPrice(product.originalPrice || product.price)}
+        </span>
+        <span class="discount-badge ml-3 bg-red-500 text-white text-sm font-bold px-2 py-1 rounded shadow-sm" style={product.discountPercent && product.discountPercent > 0 ? 'display: inline;' : 'display: none;'}>
+          -{product.discountPercent}%
+        </span>
+        <span class="free-shipping-tag ml-3 bg-green-500 text-white text-sm font-bold px-2 py-1 rounded" style={product.hasFreeShipping && product.freeShippingTag ? 'display: inline;' : 'display: none;'}>
+          {product.freeShippingTag || ''}
+        </span>
+      </div>
+      
+      {/* <div class="mb-6">
+        <p class="text-neutral leading-relaxed">{product.descriptions}</p>
+      </div> */}
+      
+      {product.variantGroups && product.variantGroups.map((group: any) => (
+        <div class="mb-6 variant-group" data-group-id={group.id}>
+          <div class="text-sm font-medium text-neutral mb-3">{group.name}</div>
+          <div class="flex flex-wrap gap-2">
+            {group.options.map((option: any) => (
+              <label class="variant-option cursor-pointer">
+                <input 
+                  type="radio" 
+                  name={`variant-group-${group.id}`}
+                  value={option.id} 
+                  class="sr-only variant-option-input"
+                />
+                <div class="px-3 py-2 rounded-md border border-neutral bg-white hover:border-primary transition-colors">
+                  {option.name}
+                </div>
+              </label>
+            ))}
+          </div>
+        </div>
+      ))}
+      
+      <!-- Customization Section -->
+      {product.allowCustomization && (
+        <div class="mb-6">
+          <div class="">
+            <p class="text-lg text-black font-bold mb-2">
+              {product.customizationTitle || 'Tùy chỉnh sản phẩm'}
+            </h3>
+            {product.customizationContent && (
+              <div class="text-sm mb-3 whitespace-pre-line">
+                {product.customizationContent}
+              </div>
+            )}
+            <textarea 
+              name="customizationRequest"
+              placeholder="Nhập yêu cầu cá nhân hóa của bạn (VD: Khắc tên, số điện thoại, địa chỉ...)"
+              class="w-full px-3 py-2 border border-neutral rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-neutral focus:border-transparent resize-none"
+              rows="3"
+            ></textarea>
+          </div>
+        </div>
+      )}
+      
+      {(layoutOptions?.showQuantityBox ?? true) && (
+        <div class="mb-6">
+          <div class="flex items-center">
+            <span class="text-sm font-medium text-neutral mr-3">Số lượng</span>
+            <div class="custom-number-input h-10 w-32">
+              <div class="flex flex-row h-10 w-full rounded-lg relative bg-transparent">
+                <button 
+                  data-action="decrement" 
+                  class="bg-neutral text-white hover:text-white hover:bg-neutral h-full w-10 rounded-l cursor-pointer outline-none border border-neutral"
+                >
+                  <span class="m-auto text-xl font-medium">−</span>
+                </button>
+                <input 
+                  type="number" 
+                  class="outline-none focus:outline-none text-center w-full bg-white font-medium text-neutral border-t border-b border-neutral" 
+                  name="quantity" 
+                  value="1" 
+                  min="1"
+                />
+                <button 
+                  data-action="increment" 
+                  class="bg-neutral text-white hover:text-white hover:bg-neutral h-full w-10 rounded-r cursor-pointer border border-neutral"
+                >
+                  <span class="m-auto text-xl font-medium">+</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      <!-- Up-Sales Information -->
+      {upSalesInfo?.hasUpSales && upSalesInfo.upSalesPrograms.length > 0 && (
+        <div class="mb-6">
+          {upSalesInfo.upSalesPrograms.map((program) => (
+            <div class="flex items-center bg-green-50 border border-green-200 rounded-lg p-3 mb-2">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-green-600 mr-2 flex-shrink-0">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span class="text-sm text-green-700 font-medium">{program.message}</span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div class="flex flex-col sm:flex-row gap-4 mb-8">
+        <button 
+          class="w-full btn btn-solid-primary py-3 px-6 rounded-lg font-medium transition-colors duration-200 flex items-center justify-center"
+          id="add-to-cart"
+          data-product-id={product.id}
+          data-product-name={product.title}
+          data-product-price={product.price}
+          data-product-image={product.mainImage}
+          data-product-slug={product.url}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+          </svg>
+          Thêm vào giỏ
+        </button>
+        <button 
+          class="w-full btn btn-solid-secondary py-3 px-6 rounded-lg font-medium  transition-colors duration-200 flex items-center justify-center"
+          id="buy-now"
+          data-product-id={product.id}
+          data-product-name={product.title}
+          data-product-price={product.price}
+          data-product-image={product.mainImage}
+          data-product-slug={product.url}
+        >
+          Mua ngay
+        </button>
+      </div>
+
+      <!-- Combo Suggestions -->
+      {comboSuggestions && comboSuggestions.length > 0 && (
+        <div class="mb-6">
+          <h3 class="text-lg font-medium text-neutral mb-3">Gợi ý combo</h3>
+          <div class="space-y-4">
+            {comboSuggestions.slice(0, 2).map((combo: any) => {
+              const items = [
+                { id: combo.item1Id, title: combo.item1Title, price: combo.item1Price, image: combo.item1Image, url: combo.item1Url },
+                { id: combo.item2Id, title: combo.item2Title, price: combo.item2Price, image: combo.item2Image, url: combo.item2Url },
+                { id: combo.item3Id, title: combo.item3Title, price: combo.item3Price, image: combo.item3Image, url: combo.item3Url }
+              ].filter(item => item.id && item.title);
+
+              const totalPrice = items.reduce((sum, item) => sum + (item.price || 0), 0);
+              const discountedPrice = totalPrice * (1 - combo.discount / 100);
+              return (
+                <div class="border border-accent-500 rounded-lg p-4 bg-accent-50">
+                  <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center">
+                      <span class="text-sm font-bold text-neutral">
+                        {combo.programCode}
+                      </span>
+                    </div>
+                    <div class="text-sm">
+                      <span class="text-neutral line-through">{formatPrice(totalPrice)}</span>
+                      <span class="ml-2 text-accent-500 font-bold">{formatPrice(discountedPrice)}</span>
+                    </div>
+                  </div>
+                  
+                  <div class="space-y-2">
+                    {items.map((item, index) => {
+                      const itemDiscountedPrice = item.price * (1 - combo.discount / 100);
+                      return (
+                        <a href={`/san-pham/${item.url}`}>
+                        <div class="flex items-center justify-between text-sm">
+                          <div class="flex items-center">
+                            <img src={item.image || 'https://via.placeholder.com/40x40'} alt={item.title} class="w-8 h-8 object-cover rounded mr-2" />
+                            <div>
+                              <div class="text-neutral">{item.title}</div>
+                              <span class="bg-green-100 text-green-800 text-xs font-bold px-1 py-0.5 rounded text-[10px]">
+                                -{combo.discount}% off
+                              </span>
+                            </div>
+                          </div>
+                          <div class="text-right">
+                            <div class="text-neutral line-through text-xs">{formatPrice(item.price)}</div>
+                            <div class="text-accent-500 font-bold">{formatPrice(itemDiscountedPrice)}</div>
+                          </div>
+                        </div>
+                        </a>
+                      );
+                    })}
+                  </div>
+                  <div 
+                    id={`combo-btn-wrapper-${combo.id}`} 
+                    class="combo-btn-container"
+                    data-combo-id={combo.id}
+                    data-items={encodeURIComponent(JSON.stringify(items))}
+                    data-discount={combo.discount}
+                  >
+                    <button
+                      class="buy-combo-btn mt-4 w-full btn btn-solid-primary py-2 rounded-lg font-bold transition"
+                    >
+                      Mua combo
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+      
+      {/* <div class="flex flex-wrap gap-4 mt-4 text-sm text-neutral">
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-1 text-primary">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0a1.125 1.125 0 01-1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12" />
+          </svg>
+          Miễn phí vận chuyển
+        </div>
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-1 text-primary">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          Bảo hành chính hãng 12 tháng
+        </div>
+        <div class="flex items-center">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-1 text-primary">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414.336.75.75.75h.75m-1.5-1.5h.375c.621 0 1.125.504 1.125 1.125v9.75c0 .621-.504 1.125-1.125 1.125h-.375m1.5-1.5H21a.75.75 0 00-.75.75v.75m0 0H3.75m0 0h-.375a1.125 1.125 0 01-1.125-1.125V15m1.5 1.5v-.75A.75.75 0 003 15h-.75M15 10.5a3 3 0 11-6 0 3 3 0 016 0zm3 0h.008v.008H18V10.5zm-12 0h.008v.008H6V10.5z" />
+          </svg>
+          Thanh toán khi nhận hàng
+        </div>
+      </div> */}
+      
+      {/* <div class="border-t border-neutral mt-8 pt-8">
+        <div class="grid grid-cols-1 gap-y-2">
+          <div class="w-full text-neutral" set:html={product.descriptions}></div>
+        </div>
+      </div> */}
+      
+      {/* <div class="flex items-center justify-between border-t border-neutral mt-8 pt-8">
+        <div class="flex items-center">
+          <button class="flex items-center text-neutral hover:text-accent-500">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+            </svg>
+            Yêu thích
+          </button>
+        </div>
+        <div class="flex items-center space-x-4">
+          <button class="text-neutral hover:text-neutral flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
+            </svg>
+            Chia sẻ
+          </button>
+        </div>
+      </div> */}
+    </div>
+  </div>
+</div>
+) : (
+  <div class="text-center py-8">
+    <p class="text-neutral">Không tìm thấy thông tin sản phẩm</p>
+  </div>
+)}
+
+<!-- Variant handling moved to [slug].astro for better centralization -->

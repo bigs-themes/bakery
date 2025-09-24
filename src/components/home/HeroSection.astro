@@ -1,0 +1,649 @@
+---
+export interface Props {
+  shopStyleConfig?: any;
+}
+
+const { shopStyleConfig } = Astro.props;
+
+// Lấy welcome banner config từ shopStyleConfig
+const welcomeBannerConfig = shopStyleConfig?.pageInterface?.welcomeBannerConfig;
+
+// Kiểm tra xem banner có visible không
+const isVisible = welcomeBannerConfig?.visible;
+const slides = welcomeBannerConfig?.slides || [];
+const fullWidthBanner = welcomeBannerConfig?.fullWidth??false;
+
+// Lọc slides có content và visible = true
+const slidesWithContent = slides.filter((slide: any) => {
+  const hasContent = slide.content && slide.content.trim() !== '';
+  const isSlideVisible = slide.visible === true; // Chỉ hiển thị khi visible = true, mặc định false
+  
+  return isSlideVisible && hasContent;
+});
+
+// Kiểm tra điều kiện hiển thị
+// Nếu visible = false thì không hiển thị gì cả
+const shouldShowBanner = isVisible !== false && slidesWithContent.length > 0;
+const showSlider = slidesWithContent.length > 1;
+const showSingleSlide = slidesWithContent.length === 1;
+---
+
+<!-- Bakery Hero Section -->
+<section class="bakery-hero relative overflow-hidden">
+  <div class="bakery-container">
+    <div class="bakery-hero-content">
+      <!-- Hero Text -->
+      <div class="bakery-hero-text">
+        <h1 class="bakery-hero-title">
+          <span class="bakery-hero-line-1">Delivering</span>
+          <span class="bakery-hero-line-2">Incredible Moments</span>
+        </h1>
+        <p class="bakery-hero-description">
+          Create unforgettable memories with our handcrafted cakes, 
+          made with love and the finest ingredients. Perfect for every celebration.
+        </p>
+        <div class="bakery-hero-actions">
+          <a href="/order" class="bakery-button bakery-button-primary">Order Now</a>
+          <a href="/catalog" class="bakery-button bakery-button-secondary">View Catalog</a>
+        </div>
+      </div>
+
+      <!-- Hero Images -->
+      <div class="bakery-hero-images">
+        <div class="bakery-cake-grid">
+          <!-- Cake 1 - White with chocolate drip -->
+          <div class="bakery-cake-item bakery-cake-1">
+            <div class="bakery-cake-image">
+              <div class="bakery-cake-base white-cake"></div>
+              <div class="bakery-cake-drip chocolate-drip"></div>
+              <div class="bakery-cake-toppings">
+                <div class="bakery-topping strawberry">🍓</div>
+                <div class="bakery-topping blackberry">🫐</div>
+                <div class="bakery-topping cherry">🍒</div>
+              </div>
+            </div>
+            <div class="bakery-cake-label">Classic White</div>
+          </div>
+
+          <!-- Cake 2 - Pink with chocolate drip -->
+          <div class="bakery-cake-item bakery-cake-2">
+            <div class="bakery-cake-image">
+              <div class="bakery-cake-base pink-cake"></div>
+              <div class="bakery-cake-drip chocolate-drip"></div>
+              <div class="bakery-cake-toppings">
+                <div class="bakery-topping strawberry">🍓</div>
+                <div class="bakery-topping blackberry">🫐</div>
+              </div>
+            </div>
+            <div class="bakery-cake-label">Pink Delight</div>
+          </div>
+
+          <!-- Cake 3 - Chocolate with layers -->
+          <div class="bakery-cake-item bakery-cake-3">
+            <div class="bakery-cake-image">
+              <div class="bakery-cake-base chocolate-cake"></div>
+              <div class="bakery-cake-drip chocolate-drip"></div>
+              <div class="bakery-cake-toppings">
+                <div class="bakery-topping raspberry">🫐</div>
+                <div class="bakery-topping blueberry">🫐</div>
+                <div class="bakery-topping chocolate-shavings">🍫</div>
+              </div>
+            </div>
+            <div class="bakery-cake-label">Chocolate Dream</div>
+          </div>
+        </div>
+
+        <!-- Curved Pink Element -->
+        <div class="bakery-curved-element"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Decorative Elements -->
+  <div class="bakery-hero-decorations">
+    <div class="bakery-decoration bakery-decoration-1">🧁</div>
+    <div class="bakery-decoration bakery-decoration-2">🎂</div>
+    <div class="bakery-decoration bakery-decoration-3">🍰</div>
+    <div class="bakery-decoration bakery-decoration-4">🧁</div>
+    <div class="bakery-decoration bakery-decoration-5">🎂</div>
+  </div>
+</section>
+
+<!-- Fallback to original banner if needed -->
+{shouldShowBanner && (
+  <section class={`${fullWidthBanner? 'w-full': shopStyleConfig?.pageInterface?.pageLayoutSettings?.fullWidthGrid ? 'w-full' : 'max-w-screen-xl mx-auto'} relative overflow-hidden`}>
+    
+    {showSingleSlide ? (
+      <!-- Single Slide (không có slider) -->
+      <div class="relative h-[60vh] md:h-[70vh] w-full" style={`background-color: ${slidesWithContent[0].backgroundColor || '#ffffff'}`}>
+        <!-- Background Image (nếu có) -->
+        {slidesWithContent[0].backgroundImage && (
+          <div class="absolute inset-0">
+            <img 
+              src={slidesWithContent[0].backgroundImage} 
+              alt="Banner background" 
+              class="w-full h-full object-cover object-center"
+            />
+            <!-- Overlay để text dễ đọc -->
+            <div class="absolute inset-0 bg-black/20"></div>
+          </div>
+        )}
+        
+        <!-- Content -->
+        <div class="relative px-4 sm:px-6 h-full flex items-center" style={`justify-content: ${slidesWithContent[0].contentAlignment === 'center' ? 'center' : slidesWithContent[0].contentAlignment === 'right' ? 'flex-end' : 'flex-start'}`}>
+          <div class="max-w-xl" style={`text-align: ${slidesWithContent[0].contentAlignment === 'center' ? 'center' : slidesWithContent[0].contentAlignment === 'right' ? 'right' : 'left'}`}>
+            <div class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4"
+                //  style={`color: ${slidesWithContent[0].backgroundColor === '#ffffff' ? '#333333' : '#ffffff'}`}
+                 set:html={slidesWithContent[0].content}>
+            </div>
+            
+            {slidesWithContent[0].buttonText && (
+              <button 
+                class="btn btn-solid-primary text-lg px-8 py-3 rounded-lg font-semibold transition-all duration-300 hover:scale-105"
+                onclick={slidesWithContent[0].buttonAction === 'link' && slidesWithContent[0].buttonLink ? `window.location.href='${slidesWithContent[0].buttonLink}'` : 'document.querySelector(".product-section").scrollIntoView({behavior: "smooth"})'}
+              >
+                {slidesWithContent[0].buttonText}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    ) : (
+      <!-- Multiple Slides (có slider) -->
+      <div class="relative">
+        <!-- Banner Container -->
+        <div class="relative h-[60vh] md:h-[70vh] w-full">
+          {slidesWithContent.map((slide: any, index: number) => (
+            <div 
+              class={`absolute inset-0 transition-opacity duration-500 ${index === 0 ? 'opacity-100' : 'opacity-0'}`}
+              data-slide={index}
+              style={`background-color: ${slide.backgroundColor || '#ffffff'}`}
+            >
+              <!-- Background Image (nếu có) -->
+              {slide.backgroundImage && (
+                <div class="absolute inset-0">
+                  <img 
+                    src={slide.backgroundImage} 
+                    alt="Banner background" 
+                    class="w-full h-full object-cover object-center"
+                  />
+                  <!-- Overlay để text dễ đọc -->
+                  <div class="absolute inset-0 bg-black/20"></div>
+                </div>
+              )}
+              
+              <!-- Content -->
+              <div class="relative h-full flex items-center px-16 sm:px-24 md:px-32 lg:px-40 xl:px-52" style={`justify-content: ${slide.contentAlignment === 'center' ? 'center' : slide.contentAlignment === 'right' ? 'flex-end' : 'flex-start'}`}>
+                <div class="max-w-xl" style={`text-align: ${slide.contentAlignment === 'center' ? 'center' : slide.contentAlignment === 'right' ? 'right' : 'left'}`}>
+                  <div class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-4"
+                      //  style={`color: ${slide.backgroundColor === '#ffffff' ? '#333333' : '#ffffff'}`}
+                       set:html={slide.content}>
+                  </div>
+                  
+                  {slide.buttonText && (
+                    <button 
+                      class="btn btn-solid-primary text-lg px-8 py-3 rounded-lg font-semibold transition-all duration-300 hover:scale-105"
+                      onclick={slide.buttonAction === 'link' && slide.buttonLink ? `window.location.href='${slide.buttonLink}'` : 'document.querySelector(".product-section").scrollIntoView({behavior: "smooth"})'}
+                    >
+                      {slide.buttonText}
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))}
+          
+          <!-- Navigation Dots -->
+          <div class="absolute bottom-6 left-1/2 transform -translate-x-1/2 flex space-x-2">
+            {slidesWithContent.map((_: any, index: number) => (
+              <button 
+                class={`w-3 h-3 rounded-full transition-all duration-300 ${index === 0 ? 'bg-white' : 'bg-white/50'}`}
+                data-slide-dot={index}
+                onclick={`showSlide(${index})`}
+              ></button>
+            ))}
+          </div>
+          
+          <!-- Navigation Arrows -->
+          <button 
+            class="absolute left-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-all duration-300"
+            onclick="previousSlide()"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-white">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+          <button 
+            class="absolute right-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-all duration-300"
+            onclick="nextSlide()"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6 text-white">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    )}
+  </section>
+)}
+
+<script>
+  // Welcome Banner Slider Script (chỉ chạy khi có nhiều slides)
+  const slides = document.querySelectorAll('[data-slide]');
+  const dots = document.querySelectorAll('[data-slide-dot]');
+  const totalSlides = slides.length;
+  
+  if (totalSlides > 1) {
+    let currentSlide = 0;
+    let autoPlayInterval: number;
+    
+    function showSlide(index: number) {
+      // Hide all slides
+      slides.forEach((slide, i) => {
+        if (i === index) {
+          slide.classList.remove('opacity-0');
+          slide.classList.add('opacity-100');
+        } else {
+          slide.classList.remove('opacity-100');
+          slide.classList.add('opacity-0');
+        }
+      });
+      
+      // Update dots
+      dots.forEach((dot, i) => {
+        if (i === index) {
+          dot.classList.remove('bg-white/50');
+          dot.classList.add('bg-white');
+        } else {
+          dot.classList.remove('bg-white');
+          dot.classList.add('bg-white/50');
+        }
+      });
+      
+      currentSlide = index;
+    }
+    
+    function nextSlide() {
+      const next = (currentSlide + 1) % totalSlides;
+      showSlide(next);
+    }
+    
+    function previousSlide() {
+      const prev = (currentSlide - 1 + totalSlides) % totalSlides;
+      showSlide(prev);
+    }
+    
+    function startAutoPlay() {
+      autoPlayInterval = setInterval(nextSlide, 5000) as unknown as number; // Change slide every 5 seconds
+    }
+    
+    function stopAutoPlay() {
+      if (autoPlayInterval) {
+        clearInterval(autoPlayInterval);
+      }
+    }
+    
+    // Initialize
+    startAutoPlay();
+    
+    // Pause auto-play on hover
+    const bannerContainer = document.querySelector('[data-slide]')?.parentElement;
+    if (bannerContainer) {
+      bannerContainer.addEventListener('mouseenter', stopAutoPlay);
+      bannerContainer.addEventListener('mouseleave', startAutoPlay);
+    }
+    
+    // Make functions global for onclick handlers
+    (window as any).showSlide = showSlide;
+    (window as any).nextSlide = nextSlide;
+    (window as any).previousSlide = previousSlide;
+  }
+</script>
+
+<style>
+  /* Bakery Hero Styles */
+  .bakery-hero {
+    background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+    padding: 4rem 0;
+    position: relative;
+    overflow: hidden;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+  }
+
+  .bakery-hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="%23ff69b4" opacity="0.1"/><circle cx="80" cy="30" r="1.5" fill="%23ff69b4" opacity="0.1"/><circle cx="40" cy="70" r="1" fill="%23ff69b4" opacity="0.1"/><circle cx="90" cy="80" r="2.5" fill="%23ff69b4" opacity="0.1"/></svg>');
+    pointer-events: none;
+  }
+
+  .bakery-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+
+  .bakery-hero-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .bakery-hero-text {
+    max-width: 500px;
+  }
+
+  .bakery-hero-title {
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    color: var(--text-color);
+    font-family: var(--font-heading);
+  }
+
+  .bakery-hero-line-1 {
+    display: block;
+  }
+
+  .bakery-hero-line-2 {
+    display: block;
+    color: var(--primary-color);
+  }
+
+  .bakery-hero-description {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--text-color);
+    margin-bottom: 2rem;
+  }
+
+  .bakery-hero-actions {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .bakery-button-primary {
+    background: var(--primary-color);
+    color: white;
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .bakery-button-secondary {
+    background: transparent;
+    color: var(--primary-color);
+    border: 2px solid var(--primary-color);
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .bakery-button-secondary:hover {
+    background: var(--primary-color);
+    color: white;
+  }
+
+  .bakery-hero-images {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .bakery-cake-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .bakery-cake-item {
+    text-align: center;
+    position: relative;
+  }
+
+  .bakery-cake-image {
+    position: relative;
+    width: 200px;
+    height: 250px;
+    margin: 0 auto 1rem;
+  }
+
+  .bakery-cake-base {
+    width: 100%;
+    height: 200px;
+    border-radius: 50% 50% 0 0;
+    position: relative;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+
+  .white-cake {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f8f8 100%);
+    border: 2px solid #e0e0e0;
+  }
+
+  .pink-cake {
+    background: linear-gradient(135deg, #ffb3d9 0%, #ff69b4 100%);
+    border: 2px solid #ff1493;
+  }
+
+  .chocolate-cake {
+    background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+    border: 2px solid #5D2F0A;
+  }
+
+  .bakery-cake-drip {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 20px;
+    border-radius: 0 0 50% 50%;
+  }
+
+  .chocolate-drip {
+    background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+  }
+
+  .bakery-cake-toppings {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .bakery-topping {
+    font-size: 1.5rem;
+    animation: float 2s ease-in-out infinite;
+  }
+
+  .bakery-topping:nth-child(2) {
+    animation-delay: 0.5s;
+  }
+
+  .bakery-topping:nth-child(3) {
+    animation-delay: 1s;
+  }
+
+  .bakery-cake-label {
+    font-weight: 600;
+    color: var(--text-color);
+    font-size: 1rem;
+  }
+
+  .bakery-curved-element {
+    position: absolute;
+    bottom: -50px;
+    left: -100px;
+    right: -100px;
+    height: 100px;
+    background: var(--accent-color);
+    border-radius: 50% 50% 0 0;
+    opacity: 0.3;
+    z-index: 1;
+  }
+
+  .bakery-hero-decorations {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .bakery-decoration {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.1;
+    animation: float 4s ease-in-out infinite;
+  }
+
+  .bakery-decoration-1 {
+    top: 10%;
+    left: 5%;
+    animation-delay: 0s;
+  }
+
+  .bakery-decoration-2 {
+    top: 20%;
+    right: 10%;
+    animation-delay: 1s;
+  }
+
+  .bakery-decoration-3 {
+    top: 60%;
+    left: 15%;
+    animation-delay: 2s;
+  }
+
+  .bakery-decoration-4 {
+    top: 70%;
+    right: 20%;
+    animation-delay: 3s;
+  }
+
+  .bakery-decoration-5 {
+    top: 40%;
+    left: 50%;
+    animation-delay: 1.5s;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .bakery-hero-content {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .bakery-hero-title {
+      font-size: 2.5rem;
+    }
+
+    .bakery-hero-description {
+      font-size: 1.1rem;
+    }
+
+    .bakery-cake-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .bakery-cake-image {
+      width: 150px;
+      height: 200px;
+    }
+
+    .bakery-cake-base {
+      height: 150px;
+    }
+
+    .bakery-hero-actions {
+      justify-content: center;
+    }
+
+    .bakery-button-primary,
+    .bakery-button-secondary {
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .bakery-hero-title {
+      font-size: 2rem;
+    }
+
+    .bakery-hero-description {
+      font-size: 1rem;
+    }
+
+    .bakery-cake-image {
+      width: 120px;
+      height: 160px;
+    }
+
+    .bakery-cake-base {
+      height: 120px;
+    }
+
+    .bakery-topping {
+      font-size: 1.2rem;
+    }
+  }
+
+  /* Original banner styles */
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  /* Custom styles for welcome banner */
+  .btn-primary {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    cursor: pointer;
+  }
+  
+  .btn-primary:hover {
+    background-color: var(--primary-color);
+  }
+  
+  /* Smooth transitions */
+  [data-slide] {
+    transition: opacity 0.5s ease-in-out;
+  }
+</style>

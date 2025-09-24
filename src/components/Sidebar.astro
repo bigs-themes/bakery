@@ -1,0 +1,179 @@
+---
+import { DatabaseService } from '@/lib/database';
+import { DomainResolutionService } from '@/services/DomainResolutionService';
+
+interface Props {
+  shopStyleConfig?: any;
+  position?: 'left' | 'right';
+}
+
+const { shopStyleConfig, position = 'left' } = Astro.props;
+
+// Get menu settings
+const menuSettings = shopStyleConfig?.pageInterface?.menuSettings;
+const showSearch = menuSettings?.showSearch ?? true;
+
+// Get shop ID
+let shopId = shopStyleConfig?.shopId || '';
+if (!shopId) {
+  const host = Astro.request.headers.get('host') || '';
+  try {
+    const domainService = DomainResolutionService.getInstance();
+    const resolvedShopId = await domainService.resolveShopId(host);
+    shopId = resolvedShopId || '';
+  } catch (error) {
+    console.error('Error resolving shopId:', error);
+    shopId = '';
+  }
+}
+
+const menuNavigation = {
+  items: [
+    {
+      label: 'Sản phẩm',
+      url: '/san-pham',
+    },
+    {
+      label: 'Danh mục',
+      url: '/danh-muc',
+    },
+    {
+      label: 'Giỏ hàng',
+      url: '/gio-hang',
+    },
+    {
+      label: 'Tra cứu đơn hàng',
+      url: '/tra-cuu-don-hang',
+    },
+  ]
+};
+
+// Load categories from database
+let categories: any[] = [];
+if (shopId) {
+  try {
+    const sections = await DatabaseService.getSectionsWithProducts(shopId);
+    categories = Array.isArray(sections) 
+      ? sections.map((section: any) => ({
+          key: section.id?.toString() || section.url,
+          name: section.name,
+          url: `/danh-muc/${section.url}`,
+          productCount: section.product_count || 0
+        }))
+      : [];
+  } catch (error) {
+    console.error('Error loading categories:', error);
+    categories = [];
+  }
+}
+
+// Fallback categories if no data from database
+if (categories.length === 0) {
+  categories = [
+    { key: 'all', name: 'Tất cả sản phẩm', url: '/san-pham', productCount: 0 },
+    { key: 'quan-ao', name: 'Quần áo', url: '/danh-muc/quan-ao', productCount: 0 },
+    { key: 'giay-dep', name: 'Giày dép', url: '/danh-muc/giay-dep', productCount: 0 },
+    { key: 'dien-thoai', name: 'Điện thoại', url: '/danh-muc/dien-thoai', productCount: 0 },
+    { key: 'dong-ho', name: 'Đồng hồ', url: '/danh-muc/dong-ho', productCount: 0 }
+  ];
+}
+---
+
+<aside class={`hidden lg:block lg:col-span-1 ${position === 'right' ? 'lg:order-last' : ''}`}>
+  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 sticky top-24">
+    <h3 class="text-lg font-semibold text-gray-900 mb-6">Menu chính</h3>
+    
+    <!-- Search Box -->
+    {showSearch && (
+      <div class="mb-6">
+        <div class="relative" style="position: relative;">
+          <input 
+            id="sidebar-search-input"
+            type="search" 
+            placeholder="Tìm kiếm sản phẩm..."
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent pr-10"
+          />
+          <button 
+            type="button"
+            id="sidebar-search-button"
+            class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-primary transition-colors"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+    )}
+
+    <!-- Cart Summary -->
+    <div class="mb-6 p-4 bg-gray-50 rounded-lg">
+      <a href="/gio-hang" class="cart-icon text-gray-700 hover:text-primary-500 relative inline-flex items-center gap-3">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="h-6 w-6"
+        >
+          <circle cx="9" cy="21" r="1"></circle>
+          <circle cx="20" cy="21" r="1"></circle>
+          <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+        </svg>
+        <span class="text-sm font-medium">Giỏ hàng</span>
+        <span class="cart-count bg-primary text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+      </a>
+    </div>
+
+    <!-- Categories List -->
+    <div class="mb-6">
+      <h4 class="font-semibold text-gray-900 mb-3">Danh mục</h4>
+      <ul class="space-y-2">
+        {categories.map((category) => (
+          <li>
+            <a 
+              href={category.url} 
+              class="text-gray-600 hover:text-primary flex justify-between items-center py-2 px-3 rounded-md hover:bg-gray-50 transition-colors"
+            >
+              <span>{category.name}</span>
+              {category.productCount > 0 && (
+                <span class="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
+                  {category.productCount}
+                </span>
+              )}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Quick Links -->
+    <div>
+      <h4 class="font-semibold text-gray-900 mb-3">Liên kết nhanh</h4>
+      <ul class="space-y-2">
+        {menuNavigation.items.map((item) => (
+          <li>
+            <a 
+              href={item.url} 
+              class="text-gray-600 hover:text-primary py-2 px-3 rounded-md hover:bg-gray-50 transition-colors block"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .sticky {
+    position: sticky;
+    top: 6rem; /* Adjust based on your header height */
+  }
+</style>

@@ -1,0 +1,244 @@
+---
+import ProductCard from '../product/ProductCard.astro';
+
+export interface Props {
+  config: {
+    visible: boolean;
+    position: number;
+    productsCount: number;
+    title: string;
+    subtitle?: string;
+  };
+  shopStyleConfig?: any;
+  recentlyViewedProducts?: any[]; // New prop for products from server
+}
+
+const { config, shopStyleConfig, recentlyViewedProducts = [] } = Astro.props;
+
+// Helper function to format price
+const formatPrice = (price: number) => {
+  return new Intl.NumberFormat('vi-VN', {
+    style: 'currency',
+    currency: 'VND'
+  }).format(price);
+};
+---
+
+{config.visible && recentlyViewedProducts.length > 0 && (
+  <section class="py-12">
+    <div class="px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold main-title-custom mb-4">{config.title}</h2>
+        {config.subtitle && (
+          <p class="text-gray-600">{config.subtitle}</p>
+        )}
+      </div>
+      
+      <!-- Recent Views Slider -->
+      <div class="recent-views-slider-container">
+        <div class="swiper recent-views-slider">
+          <div class="swiper-wrapper">
+            {recentlyViewedProducts.slice(0, config.productsCount || 4).map((product) => (
+              <div class="swiper-slide">
+                <div class="px-2">
+                    <ProductCard
+                        product={{
+                            id: product.id,
+                            title: product.title,
+                            price: product.price,
+                            // Sale info đã được tính sẵn từ ProductService
+                            originalPrice: product.originalPrice,
+                            discountedPrice: product.discountedPrice,
+                            discountPercent: product.discountPercent,
+                            discountAmount: product.discountAmount,
+                            discountType: product.discountType,
+                            hasFreeShipping: product.hasFreeShipping,
+                            freeShippingTag: product.freeShippingTag,
+                            rating: product.rating,
+                            reviewCount: product.reviewCount
+                        }}
+                        formatPrice={formatPrice}
+                        productUrl={product.url || product.id}
+                        productImage={product.mainImage}
+                        shopStyleConfig={shopStyleConfig}
+                        showRating={true}
+                        showDiscount={true}
+                    />
+                </div>
+              </div>
+            ))}
+          </div>
+          
+          <!-- Navigation -->
+          <div class="swiper-button-next"></div>
+          <div class="swiper-button-prev"></div>
+          
+          <!-- Pagination -->
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .recent-views-slider-container {
+    position: relative;
+  }
+  
+  .recent-views-slider {
+    overflow: hidden;
+  }
+  
+  .swiper-slide {
+    height: auto;
+  }
+  
+  .swiper-button-next,
+  .swiper-button-prev {
+    color: #3B82F6;
+    background: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+  
+  .swiper-button-next:after,
+  .swiper-button-prev:after {
+    font-size: 16px;
+    font-weight: bold;
+  }
+  
+  .swiper-pagination {
+    position: relative;
+    margin-top: 20px;
+  }
+  
+  .swiper-pagination-bullet {
+    background: #3B82F6;
+    opacity: 0.3;
+  }
+  
+  .swiper-pagination-bullet-active {
+    opacity: 1;
+  }
+  
+  /* Responsive */
+  @media (max-width: 768px) {
+    .swiper-button-next,
+    .swiper-button-prev {
+      width: 36px;
+      height: 36px;
+    }
+  }
+</style>
+
+<script>
+  // Initialize Swiper slider for Recent Views
+  document.addEventListener('DOMContentLoaded', function() {
+    // Wait for Swiper to be available
+    const initRecentViewsSwiper = () => {
+      // Check if Swiper is available
+      if (typeof (window as any).Swiper !== 'undefined') {
+        try {
+          const slides = document.querySelectorAll('.recent-views-slider .swiper-slide');
+          const slidesCount = slides.length;
+          
+          // If only one product, use grid layout instead of slider
+          if (slidesCount <= 1) {
+            fallbackToGrid();
+            return;
+          }
+          
+          // Determine if we should enable loop based on slides count
+          const shouldEnableLoop = slidesCount > 4; // Need more than 4 slides for loop
+          
+          new (window as any).Swiper('.recent-views-slider', {
+            slidesPerView: 1,
+            spaceBetween: 10,
+            loop: shouldEnableLoop, // Only enable loop if enough slides
+            autoplay: shouldEnableLoop ? {
+              delay: 3000,
+              disableOnInteraction: false,
+            } : false, // Disable autoplay if not enough slides
+            navigation: {
+              nextEl: '.recent-views-slider .swiper-button-next',
+              prevEl: '.recent-views-slider .swiper-button-prev',
+            },
+            pagination: {
+              el: '.recent-views-slider .swiper-pagination',
+              clickable: true,
+              dynamicBullets: true,
+            },
+            breakpoints: {
+              640: {
+                slidesPerView: Math.min(2, slidesCount),
+                spaceBetween: 10,
+              },
+              768: {
+                slidesPerView: Math.min(3, slidesCount),
+                spaceBetween: 10,
+              },
+              1024: {
+                slidesPerView: Math.min(4, slidesCount),
+                spaceBetween: 10,
+              },
+            },
+          });
+          console.log('✅ Recent Views Swiper initialized successfully');
+          
+        } catch (error) {
+          console.warn('❌ Recent Views Swiper initialization failed:', error);
+          fallbackToGrid();
+        }
+      } else {
+        // Retry after a short delay if Swiper is not yet loaded
+        setTimeout(initRecentViewsSwiper, 100);
+      }
+    };
+    
+    // Fallback to grid layout
+    const fallbackToGrid = () => {
+      const container = document.querySelector('.recent-views-slider-container');
+      const wrapper = container?.querySelector('.swiper-wrapper');
+      
+      if (container && wrapper) {
+        // Hide navigation and pagination
+        const navButtons = container.querySelectorAll('.swiper-button-next, .swiper-button-prev');
+        const pagination = container.querySelector('.swiper-pagination');
+        
+        navButtons.forEach(btn => (btn as HTMLElement).style.display = 'none');
+        if (pagination) (pagination as HTMLElement).style.display = 'none';
+        
+        // Get slides content
+        const slides = wrapper.querySelectorAll('.swiper-slide');
+        const slidesContent = Array.from(slides).map(slide => slide.innerHTML).join('');
+        
+        // Convert to grid layout with proper responsive classes
+        const slidesCount = slides.length;
+        let gridClasses = 'grid gap-6';
+        
+        if (slidesCount === 1) {
+          gridClasses += ' grid-cols-1 max-w-sm mx-auto'; // Center single product
+        } else if (slidesCount === 2) {
+          gridClasses += ' grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+        } else if (slidesCount === 3) {
+          gridClasses += ' grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
+        } else {
+          gridClasses += ' grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+        }
+        
+        container.innerHTML = `
+          <div class="${gridClasses}">
+            ${slidesContent}
+          </div>
+        `;
+        console.log('✅ Recent Views fallback to grid layout applied with', slidesCount, 'products');
+      }
+    };
+    
+    // Start initialization
+    initRecentViewsSwiper();
+  });
+</script> 

@@ -1,0 +1,457 @@
+---
+// Bakery How It Works Component
+// Maintains existing logic while adding bakery-specific styling
+export interface Props {
+  shopStyleConfig?: any;
+}
+
+const { shopStyleConfig } = Astro.props;
+
+const steps = [
+  {
+    id: 1,
+    title: "Choose Your Box",
+    description: "Browse our unique collection of surprise boxes — from fruity favorites to chocolate classics, there's something for every sweet tooth.",
+    image: "🧁",
+    position: "left"
+  },
+  {
+    id: 2,
+    title: "Personalize the Experience", 
+    description: "Add your favorite cake flavor, specify dietary restrictions, and include a heartfelt message to make it truly special.",
+    image: "🎂",
+    position: "right"
+  },
+  {
+    id: 3,
+    title: "Schedule & Send",
+    description: "Pick your delivery date and we'll handle the rest — our cakes are sent fresh from the oven and full of joy!",
+    image: "🍰",
+    position: "left"
+  }
+];
+---
+
+<section class="bakery-how-it-works">
+  <div class="bakery-container">
+    <!-- Section Title -->
+    <div class="bakery-section-header">
+      <h2 class="bakery-section-title">How it Works</h2>
+    </div>
+
+    <!-- Steps -->
+    <div class="bakery-steps-container">
+      {steps.map((step, index) => (
+        <div class={`bakery-step bakery-step-${step.position}`} data-step={index + 1}>
+          <!-- Step Content -->
+          <div class="bakery-step-content">
+            <div class="bakery-step-text">
+              <h3 class="bakery-step-title">{step.title}</h3>
+              <p class="bakery-step-description">{step.description}</p>
+            </div>
+          </div>
+
+          <!-- Step Image -->
+          <div class="bakery-step-image">
+            <div class="bakery-step-cake">
+              <div class="bakery-cake-container">
+                <div class="bakery-cake-base"></div>
+                <div class="bakery-cake-layers"></div>
+                <div class="bakery-cake-decoration">
+                  <span class="bakery-cake-emoji">{step.image}</span>
+                </div>
+                <div class="bakery-cake-text">
+                  {step.id === 1 && "CHOCOLATE CAKE"}
+                  {step.id === 2 && "CAKE STRAWBERRIES"}  
+                  {step.id === 3 && "BIRTHDAY CAKE"}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step Number -->
+          <div class="bakery-step-number">
+            <span>{step.id}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- Decorative Elements -->
+    <div class="bakery-text-decorations">
+      <div class="bakery-text-deco bakery-text-deco-1">CHOCOLATE CAKE</div>
+      <div class="bakery-text-deco bakery-text-deco-2">CAKE STRAWBERRIES</div>
+      <div class="bakery-text-deco bakery-text-deco-3">BIRTHDAY CAKE</div>
+    </div>
+  </div>
+
+  <!-- Background Decorations -->
+  <div class="bakery-bg-decorations">
+    <div class="bakery-bg-icon bakery-bg-1">🧁</div>
+    <div class="bakery-bg-icon bakery-bg-2">🎂</div>
+    <div class="bakery-bg-icon bakery-bg-3">🍰</div>
+    <div class="bakery-bg-icon bakery-bg-4">🧁</div>
+  </div>
+</section>
+
+<style>
+  .bakery-how-it-works {
+    padding: 5rem 0;
+    background: var(--background-color);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bakery-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .bakery-section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .bakery-section-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--text-color);
+    font-family: var(--font-heading);
+    margin: 0;
+  }
+
+  .bakery-steps-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4rem;
+    position: relative;
+  }
+
+  .bakery-step {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    position: relative;
+  }
+
+  .bakery-step-right {
+    direction: rtl;
+  }
+
+  .bakery-step-right .bakery-step-content,
+  .bakery-step-right .bakery-step-image {
+    direction: ltr;
+  }
+
+  .bakery-step-content {
+    position: relative;
+    z-index: 3;
+  }
+
+  .bakery-step-text {
+    max-width: 400px;
+    margin: 0 auto;
+  }
+
+  .bakery-step-right .bakery-step-text {
+    text-align: right;
+  }
+
+  .bakery-step-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-color);
+    font-family: var(--font-heading);
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .bakery-step-description {
+    font-size: 1.1rem;
+    line-height: 1.6;
+    color: var(--text-color);
+    opacity: 0.8;
+  }
+
+  .bakery-step-image {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 300px;
+  }
+
+  .bakery-step-cake {
+    position: relative;
+    width: 250px;
+    height: 250px;
+  }
+
+  .bakery-cake-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .bakery-cake-base {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 160px;
+    background: linear-gradient(135deg, #8B4513 0%, #654321 100%);
+    border-radius: 50% 50% 0 0;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  }
+
+  .bakery-cake-layers {
+    position: absolute;
+    bottom: 120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 40px;
+    background: linear-gradient(135deg, #ff69b4 0%, #ffb3d9 100%);
+    border-radius: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .bakery-cake-decoration {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .bakery-cake-emoji {
+    font-size: 3rem;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .bakery-cake-text {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-color);
+    opacity: 0.6;
+    white-space: nowrap;
+    letter-spacing: 2px;
+    transform: translateX(-50%) rotate(-15deg);
+  }
+
+  .bakery-step-number {
+    position: absolute;
+    top: -20px;
+    left: -20px;
+    width: 60px;
+    height: 60px;
+    background: var(--primary-color);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    z-index: 4;
+    box-shadow: 0 4px 12px rgba(255, 105, 180, 0.3);
+  }
+
+  .bakery-step-right .bakery-step-number {
+    left: auto;
+    right: -20px;
+  }
+
+  .bakery-text-decorations {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .bakery-text-deco {
+    position: absolute;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    opacity: 0.1;
+    letter-spacing: 3px;
+    transform: rotate(-20deg);
+    white-space: nowrap;
+  }
+
+  .bakery-text-deco-1 {
+    top: 15%;
+    left: 5%;
+  }
+
+  .bakery-text-deco-2 {
+    top: 45%;
+    right: 5%;
+    transform: rotate(15deg);
+  }
+
+  .bakery-text-deco-3 {
+    top: 75%;
+    left: 10%;
+    transform: rotate(-25deg);
+  }
+
+  .bakery-bg-decorations {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .bakery-bg-icon {
+    position: absolute;
+    font-size: 3rem;
+    opacity: 0.03;
+    animation: float 8s ease-in-out infinite;
+  }
+
+  .bakery-bg-1 {
+    top: 10%;
+    left: 15%;
+    animation-delay: 0s;
+  }
+
+  .bakery-bg-2 {
+    top: 30%;
+    right: 20%;
+    animation-delay: 2s;
+  }
+
+  .bakery-bg-3 {
+    top: 60%;
+    left: 10%;
+    animation-delay: 4s;
+  }
+
+  .bakery-bg-4 {
+    top: 80%;
+    right: 15%;
+    animation-delay: 6s;
+  }
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-20px);
+    }
+  }
+
+  /* Mobile Responsive */
+  @media (max-width: 768px) {
+    .bakery-how-it-works {
+      padding: 3rem 0;
+    }
+
+    .bakery-section-title {
+      font-size: 2.5rem;
+    }
+
+    .bakery-step {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .bakery-step-right .bakery-step-text {
+      text-align: center;
+    }
+
+    .bakery-step-title {
+      font-size: 1.75rem;
+    }
+
+    .bakery-step-description {
+      font-size: 1rem;
+    }
+
+    .bakery-step-image {
+      height: 200px;
+    }
+
+    .bakery-step-cake {
+      width: 180px;
+      height: 180px;
+    }
+
+    .bakery-cake-base {
+      width: 150px;
+      height: 120px;
+    }
+
+    .bakery-cake-layers {
+      bottom: 90px;
+      width: 130px;
+      height: 30px;
+    }
+
+    .bakery-cake-emoji {
+      font-size: 2rem;
+    }
+
+    .bakery-step-number {
+      position: relative;
+      top: auto;
+      left: auto;
+      right: auto;
+      margin: 0 auto 1rem;
+      width: 50px;
+      height: 50px;
+      font-size: 1.25rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .bakery-section-title {
+      font-size: 2rem;
+    }
+
+    .bakery-step-title {
+      font-size: 1.5rem;
+    }
+
+    .bakery-steps-container {
+      gap: 3rem;
+    }
+
+    .bakery-step-cake {
+      width: 150px;
+      height: 150px;
+    }
+
+    .bakery-cake-base {
+      width: 120px;
+      height: 100px;
+    }
+
+    .bakery-cake-layers {
+      bottom: 75px;
+      width: 100px;
+      height: 25px;
+    }
+  }
+</style>
